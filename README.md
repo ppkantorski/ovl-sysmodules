@@ -48,7 +48,7 @@
 
 ---
 
-## Pages
+## Dynamic and Static Sysmodules
 
 ### Dynamic
 
