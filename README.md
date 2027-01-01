@@ -40,8 +40,6 @@
 
 > **Note:** Switch 2 requires [kaiHEN](https://github.com/ouncebrew/kaihen) **v1.0.0 or newer**.
 
-On Switch 1, `ovlSysmodules.ovl` alone in `/switch/.overlays/` works too, in English only.
-
 ---
 
 ## Navigation
