@@ -2,7 +2,7 @@
     "Dynamic": "Динамические",
     "Static": "Статические",
     "Auto Start": "Автостарт",
-    "Toggle": "Вкл.",
+    "Toggle": "Перекл.",
     "These sysmodules can be toggled at any time.": "Можно включать и выключать в любое время.",
     "These sysmodules need a reboot to work.": "Для работы нужна перезагрузка.",
     "No sysmodules found!": "Sysmodules не найдены!",
