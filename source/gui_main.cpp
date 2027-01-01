@@ -73,8 +73,7 @@ static char fileBuffer[4096];
 //
 // shutdown_service is asked of sm (smGetServiceOriginal, no libnx overrides). sm
 // holds a request for a name that isn't registered until it is, so the module must
-// have registered it by then. shutdown_port (a named kernel port, e.g. sys-tune's
-// "tune") is connected to directly, and fails at once when the port isn't there.
+// have registered it by then.
 //
 // failRc (optional): why it failed. The connect's or the command's result, or 0 when
 // the process was still there after the polling window.
@@ -85,13 +84,8 @@ static bool tryGracefulShutdown(const SystemModule& module, Result* failRc = nul
         return false;
 
     // smGetServiceOriginal takes a raw Handle*, not a Service*. Wrap it after.
-    // A named kernel port (shutdown_port) is never asked of sm: sm holds a request for a
-    // name it doesn't have until that name is registered, so it would never return.
-    // svcConnectToNamedPort returns at once when the port is not there (yet).
     Handle handle = INVALID_HANDLE;
-    Result rc = module.gracefulShutdownIsPort
-              ? svcConnectToNamedPort(&handle, module.gracefulShutdownService)
-              : smGetServiceOriginal(&handle, smEncodeName(module.gracefulShutdownService));
+    Result rc = smGetServiceOriginal(&handle, smEncodeName(module.gracefulShutdownService));
     if (R_FAILED(rc)) {
         if (failRc) *failRc = rc;
         return false; // Service not registered — fork mismatch or module not ready.
@@ -383,17 +377,10 @@ void GuiMain::scanModules() {
         //   Unchanged — shown in the Static section, not interactable.
         // -------------------------------------------------------------------
         bool gracefulOk = false;
-        bool gracefulPort = false;
         char gracefulSvc[16] = {};
         u32  gracefulCmd = 0;
         {
-            // shutdown_port instead of shutdown_service: the module serves a named kernel
-            // port (svcManageNamedPort, e.g. sys-tune's "tune"), not an sm service
             cJSON* svcItem = cJSON_GetObjectItem(toolboxFileContent, "shutdown_service");
-            if (!svcItem) {
-                svcItem = cJSON_GetObjectItem(toolboxFileContent, "shutdown_port");
-                gracefulPort = svcItem != nullptr;
-            }
             cJSON* cmdItem = cJSON_GetObjectItem(toolboxFileContent, "shutdown_cmd");
 
             // shutdown_service and shutdown_cmd are both required.
@@ -424,7 +411,6 @@ void GuiMain::scanModules() {
             .displayName = listItemText,
             .titleIdStr = titleIdBuffer,
             .hasGracefulShutdown = gracefulOk,
-            .gracefulShutdownIsPort = gracefulPort,
             .gracefulShutdownCmd = gracefulCmd,
         };
         // gracefulShutdownService is a fixed array — copy after aggregate init

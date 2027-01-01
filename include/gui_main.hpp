@@ -271,7 +271,6 @@ struct SystemModule {
     // ovlSysmodules never hardcodes knowledge of any specific module.
     bool hasGracefulShutdown = false;
     char gracefulShutdownService[16] = {};  // libnx service name limit is 8 chars + null
-    bool gracefulShutdownIsPort = false;    // shutdown_port: a named kernel port, not an sm service
     u32  gracefulShutdownCmd = 0;
     u32  gracefulShutdownTimeoutMs = 1000;
 #if defined(__SWITCH2__)

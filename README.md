@@ -116,12 +116,11 @@ ovl-sysmodules lists every sysmodule in `/atmosphere/contents/` that has a `tool
 | **requires_reboot** | `true` if it can only start at boot (Static section) | Yes |
 | **version** | Version shown next to the toggle | No |
 | **shutdown_service** | Service name for graceful shutdown (up to 8 characters) | No |
-| **shutdown_port** | In place of `shutdown_service`, for a sysmodule that serves a named kernel port | No |
 | **shutdown_cmd** | IPC command ID for graceful shutdown | No |
 
 ### Graceful shutdown
 
-Sysmodules that change system state (like clock or voltage tables) can ask to be stopped cleanly. Add `shutdown_cmd` and either `shutdown_service` or `shutdown_port`:
+Sysmodules that change system state (like clock or voltage tables) can ask to be stopped cleanly. Add both `shutdown_service` and `shutdown_cmd`:
 
 ```json
 {
@@ -134,7 +133,7 @@ Sysmodules that change system state (like clock or voltage tables) can ask to be
 }
 ```
 
-When the sysmodule is stopped, ovl-sysmodules sends that command (no input, no output) to the service or port and waits up to 200 ms for the process to exit. The sysmodule should restore what it changed and exit its main loop.
+When the sysmodule is stopped, ovl-sysmodules sends that command (no input, no output) to the service and waits up to 200 ms for the process to exit. The sysmodule should restore what it changed and exit its main loop.
 
 - **Dynamic** (`requires_reboot: false`): if the graceful shutdown fails or times out, the sysmodule is force-closed.
 - **Static** (`requires_reboot: true`): it is **never** force-closed. If the graceful shutdown fails, nothing changes and a notification says so.
