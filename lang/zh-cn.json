@@ -1,0 +1,11 @@
+{
+    "Dynamic": "动态",
+    "Static": "静态",
+    "Auto Start": "自动启动",
+    "Toggle": "切换",
+    "These sysmodules can be toggled at any time.": "可随时开启或关闭。",
+    "These sysmodules need a reboot to work.": "需要重启才能生效。",
+    "No sysmodules found!": "未找到系统模块！",
+    "Scan failed!": "扫描失败！",
+    "Shutdown IPC has failed.": "IPC 关闭失败。"
+}

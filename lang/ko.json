@@ -1,0 +1,11 @@
+{
+    "Dynamic": "동적",
+    "Static": "정적",
+    "Auto Start": "자동 시작",
+    "Toggle": "전환",
+    "These sysmodules can be toggled at any time.": "언제든지 켜고 끌 수 있습니다.",
+    "These sysmodules need a reboot to work.": "작동하려면 재부팅이 필요합니다.",
+    "No sysmodules found!": "Sysmodule을 찾을 수 없습니다!",
+    "Scan failed!": "스캔에 실패했습니다!",
+    "Shutdown IPC has failed.": "IPC 종료에 실패했습니다."
+}

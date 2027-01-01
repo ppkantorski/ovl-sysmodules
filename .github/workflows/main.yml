@@ -1,26 +1,37 @@
----
-name: ci
+name: Build
 
 on:
   push:
-    branches:
-      - master
+  pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: devkitpro/devkita64
+    container: devkitpro/devkita64:latest
 
     steps:
-    - name: Checkout project
-      uses: actions/checkout@v3
-      with:
-        submodules: recursive
+      - name: Checkout ovl-sysmodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
-    - name: Build project
-      run: make
+      # The container's libnx release can lag behind; build and install libnx master over it.
+      - name: Build and install libnx (master)
+        run: |
+          git clone --depth 1 https://github.com/switchbrew/libnx.git /tmp/libnx
+          echo "libnx master: $(git -C /tmp/libnx rev-parse --short HEAD)"
+          # Remove the shipped headers/libs so no stale files from the old release remain.
+          rm -rf "$DEVKITPRO/libnx/include" "$DEVKITPRO/libnx/lib"
+          make -C /tmp/libnx -j"$(nproc)"
+          make -C /tmp/libnx install
 
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v3
-      with:
-        path: ovlSysmodules.ovl
+      - name: Build ovl-sysmodules
+        # The Switch 1 overlay, laid out in out/ for the SD card.
+        run: make nx
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ovlSysmodules
+          path: out/

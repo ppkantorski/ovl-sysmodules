@@ -1,0 +1,11 @@
+{
+    "Dynamic": "動的",
+    "Static": "静的",
+    "Auto Start": "自動起動",
+    "Toggle": "切替",
+    "These sysmodules can be toggled at any time.": "いつでもオン/オフできます。",
+    "These sysmodules need a reboot to work.": "動作には再起動が必要です。",
+    "No sysmodules found!": "Sysmoduleが見つかりません！",
+    "Scan failed!": "スキャンに失敗しました！",
+    "Shutdown IPC has failed.": "IPCでの終了に失敗しました。"
+}

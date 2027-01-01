@@ -1,0 +1,11 @@
+{
+    "Dynamic": "Динамічні",
+    "Static": "Статичні",
+    "Auto Start": "Автостарт",
+    "Toggle": "Перемк.",
+    "These sysmodules can be toggled at any time.": "Можна вмикати й вимикати будь-коли.",
+    "These sysmodules need a reboot to work.": "Для роботи потрібне перезавантаження.",
+    "No sysmodules found!": "Sysmodules не знайдено!",
+    "Scan failed!": "Помилка сканування!",
+    "Shutdown IPC has failed.": "Помилка завершення через IPC."
+}

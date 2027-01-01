@@ -1,10 +1,9 @@
-
+.DS_Store
 build/
-
+build_switch2/
+out/
 *.ovl
-
 *.elf
-
 *.nacp
-
 *.nro
+*.zip

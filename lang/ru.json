@@ -1,0 +1,11 @@
+{
+    "Dynamic": "Динамические",
+    "Static": "Статические",
+    "Auto Start": "Автостарт",
+    "Toggle": "Вкл.",
+    "These sysmodules can be toggled at any time.": "Можно включать и выключать в любое время.",
+    "These sysmodules need a reboot to work.": "Для работы нужна перезагрузка.",
+    "No sysmodules found!": "Sysmodules не найдены!",
+    "Scan failed!": "Ошибка сканирования!",
+    "Shutdown IPC has failed.": "Ошибка завершения через IPC."
+}

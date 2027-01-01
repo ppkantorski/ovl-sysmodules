@@ -1,0 +1,11 @@
+{
+    "Dynamic": "Dynamiczne",
+    "Static": "Statyczne",
+    "Auto Start": "Autostart",
+    "Toggle": "Przełącz",
+    "These sysmodules can be toggled at any time.": "Można je przełączać w każdej chwili.",
+    "These sysmodules need a reboot to work.": "Wymagają ponownego uruchomienia.",
+    "No sysmodules found!": "Nie znaleziono sysmodułów!",
+    "Scan failed!": "Skanowanie nie powiodło się!",
+    "Shutdown IPC has failed.": "Zamknięcie przez IPC nie powiodło się."
+}

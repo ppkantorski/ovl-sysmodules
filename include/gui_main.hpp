@@ -1,12 +1,13 @@
 #pragma once
 #include <vector>
 #include <functional>
-#include <thread>
+
 #include <atomic>
 #include <sys/stat.h>
 #include <dirent.h>
 #include <cJSON.h>
 #include <algorithm>
+#include <unordered_map>
 #include <tesla.hpp>
 
 // ===========================================================================
@@ -34,8 +35,9 @@ class AutoStartToggleListItem : public tsl::elm::ListItem {
 public:
     // value is the initial ON/OFF text used in legacy style; it also keeps
     // m_value non-empty so the Switch 2 pill renders before the first poll.
-    AutoStartToggleListItem(const std::string& text, const std::string& value)
-        : tsl::elm::ListItem(text, value) {}
+    // version is drawn just left of the toggle (as the radio selectors draw their label).
+    AutoStartToggleListItem(const std::string& text, const std::string& value, const std::string& version = {})
+        : tsl::elm::ListItem(text, value), m_version(version) {}
 
     virtual ~AutoStartToggleListItem() {}
 
@@ -45,6 +47,11 @@ public:
             return;
         m_running = running;
         triggerSwitchAnim(running);
+    }
+
+    // Version next to the toggle (hidden while title IDs are shown)
+    void setVersionVisible(bool visible) {
+        m_showVersion = visible;
     }
 
     // Auto-start state -> circle colour. Snaps on the first call, animates
@@ -60,16 +67,23 @@ protected:
     // Reserve the same 48+66 px value slot ToggleListItem reserves so the label
     // truncates correctly and the pill's right edge lands where the ON/OFF text
     // right edge would. In legacy style, defer to the base reservation.
+    // The version slot (text + gap) is reserved on top, so the toggle keeps its place.
     virtual s32 valueReservedWidth(tsl::gfx::Renderer* renderer) override {
         m_widthsForSwitch2Style = ult::useSwitch2Style;
+        m_widthsForVersion = m_showVersion;
+        if (m_versionSlot < 0) {
+            m_versionSlot = m_version.empty() ? 0
+                : static_cast<s32>(renderer->getTextDimensions(m_version, false, kVersionFontSize).first
+                                 + renderer->getTextDimensions("  ", false, kVersionFontSize).first);
+        }
         if (ult::useSwitch2Style)
-            return 48 + 66;
-        return tsl::elm::ListItem::valueReservedWidth(renderer);
+            return 48 + 66 + versionSlot();
+        return tsl::elm::ListItem::valueReservedWidth(renderer) + versionSlot();
     }
 
     // Force a width recalc the frame the global style flips (see base hook).
     virtual bool valueReservedWidthChanged() override {
-        return m_widthsForSwitch2Style != ult::useSwitch2Style;
+        return m_widthsForSwitch2Style != ult::useSwitch2Style || m_widthsForVersion != m_showVersion;
     }
 
     // The pill owns the right side; never extend the Switch 2 scissor rightward.
@@ -77,12 +91,22 @@ protected:
         return false;
     }
 
-    // Switch 2 -> sliding pill; legacy -> base ON/OFF text (unchanged).
+    // Version, then: Switch 2 -> sliding pill; legacy -> base ON/OFF text.
     virtual void drawValue(tsl::gfx::Renderer* renderer, s32 yOffset, bool useClickTextColor) override {
-        if (ult::useSwitch2Style)
+        if (versionSlot() > 0) {
+            renderer->drawString(m_version, false, this->getX() + m_maxWidth + 47,
+                renderer->getVerticalCenterBaseline(this->getY(), this->getHeight(), kVersionFontSize),
+                kVersionFontSize, a(tsl::ultOverlayVersionTextColor));
+        }
+        if (ult::useSwitch2Style) {
             drawSwitch(renderer, yOffset);
-        else
+        } else {
+            // The base draws its text at m_maxWidth + 47: move it past the version
+            const s32 slot = versionSlot();
+            m_maxWidth += slot;
             tsl::elm::ListItem::drawValue(renderer, yOffset, useClickTextColor);
+            m_maxWidth -= slot;
+        }
     }
 
 private:
@@ -175,7 +199,7 @@ private:
 
         // Right edge aligns with where the ON/OFF text right edge would land
         // (m_maxWidth already reserved kTrackW); vertically centred in the row.
-        const s32 trackX = this->getX() + m_maxWidth + 47;
+        const s32 trackX = this->getX() + m_maxWidth + 47 + versionSlot();
         const s32 trackY = this->getY() + (this->getHeight() - kTrackH + 2) / 2;
 
         const float p = currentSwitchP();
@@ -216,15 +240,27 @@ private:
 
     bool m_running   = false;
     bool m_autoStart = false;
+
+    static constexpr u32 kVersionFontSize = 20;
+    std::string m_version;
+    s32 m_versionSlot = -1;   // version width + gap, measured once (-1 = not yet)
+    bool m_showVersion = true;
+    bool m_widthsForVersion = true;   // m_showVersion when m_maxWidth was last computed
+
+    // Space the version takes right now (0 when hidden or none)
+    s32 versionSlot() const {
+        return (m_showVersion && m_versionSlot > 0) ? m_versionSlot : 0;
+    }
 };
 
 struct SystemModule {
     AutoStartToggleListItem *listItem;
-    u64 programId;
+    u64 programId;                 // Switch 2: a key made from the plugin's name (plugins share HEN's ID)
     bool needReboot;
     char flagPath[FS_MAX_PATH];    // Cached flag file path
     char folderPath[FS_MAX_PATH];  // Cached flags folder path
-    std::string displayName;       // Store original name + version
+    std::string displayName;       // Name from toolbox.json
+    std::string version;           // Version from toolbox.json (drawn next to the toggle)
     std::string titleIdStr;        // Store formatted title ID
 
     // Optional graceful-shutdown contract (read from toolbox.json).
@@ -235,16 +271,26 @@ struct SystemModule {
     // ovlSysmodules never hardcodes knowledge of any specific module.
     bool hasGracefulShutdown = false;
     char gracefulShutdownService[16] = {};  // libnx service name limit is 8 chars + null
+    bool gracefulShutdownIsPort = false;    // shutdown_port: a named kernel port, not an sm service
     u32  gracefulShutdownCmd = 0;
     u32  gracefulShutdownTimeoutMs = 1000;
+#if defined(__SWITCH2__)
+    std::string pluginName;        // Switch 2: /kaihen/plugins/<pluginName>/<pluginName>.nso
+    s32 loadPriority = 50;         // Switch 2: toolbox.json's load_priority (the list's order)
+#endif
 };
 
 class GuiMain : public tsl::Gui {
   private:
+    // The modules, with their list items
     std::vector<SystemModule> m_sysmoduleListItems;
-    bool m_scanned = false;
     bool m_isActive = true;
-    bool m_showTitleIds = false;  // Toggle state
+
+    // Scanned once per overlay session
+    inline static std::vector<SystemModule> s_modules;
+    inline static bool s_scanTried = false;
+    inline static bool s_scanned = false;
+    inline static bool s_showTitleIds = false;   // MINUS toggle
 
     // Off-thread IPC worker (see spawnIpcThread()/update()).
     //
@@ -257,8 +303,46 @@ class GuiMain : public tsl::Gui {
     // a thread is still live, spawnIpcThread() waits for the previous one
     // to finish (it's already near completion at that point) before starting
     // the new one — correct serialisation at negligible cost.
-    std::thread      m_ipcThread;
+    // (a libnx thread: what libnx and libounce both have)
+    Thread                m_ipcThread{};
+    bool                  m_ipcThreadLive = false;   // created, not yet waited for and closed
+    std::function<void()> m_ipcAction;
     std::atomic<bool> m_ipcDone{true};   // true = no thread in flight / thread finished
+    static void ipcThreadEntry(void* arg);
+    void reapIpcThread();
+
+    // Status polling. The boot2 flag is read from the SD card once per module and then
+    // only changed by the Y toggle here, so the poll is a cheap pm query. Modules are
+    // polled one at a time across frames, and the list item only updates on a change.
+    inline static std::unordered_map<u64, bool> s_flagCache;
+    std::unordered_map<u64, u8>   m_shownState;   // bit 0 running, bit 1 boot2 flag
+    size_t m_statusIndex = 0;
+    bool   m_statusPrimed = false;
+#if defined(__SWITCH2__)
+    // Switch 2: each running check is IPC with HEN (a session through RO, and HEN asks pm), far
+    // too slow for the render thread, which it held up every 10 frames (an animated wallpaper
+    // stalled). So no polling: every plugin is checked once as the list is built (createUI,
+    // so the toggles open in their real state), then on a thread of its own after each start
+    // or stop, and those results are shown when that pass ends.
+    Thread              m_statusThread{};
+    bool                m_statusThreadLive = false;
+    std::atomic<bool>   m_statusDone{false};
+    std::vector<std::string> m_statusNames;   // the pass's plugins (a copy: read on its thread)
+    std::vector<u8>     m_statusRunning;      // its results, in the same order
+    static void statusThreadEntry(void* arg);
+    bool startStatusPass();
+    void finishStatusPass(bool apply);
+    int  knownRunning(const SystemModule &module) const;   // the shown state, -1 when none yet
+
+    // The running states as the overlay opens: asked of HEN on a thread of their own while
+    // scanModules reads the plugins' versions from the SD card, taken by createUI
+    inline static Thread s_openThread{};
+    inline static bool   s_openLive = false;
+    inline static std::vector<std::string> s_openNames;
+    inline static std::vector<bool>        s_openActive;
+    static void openThreadEntry(void*);
+    static bool takeOpenStates(std::unordered_map<std::string, bool>& out);
+#endif
 
   public:
     GuiMain();
@@ -269,7 +353,10 @@ class GuiMain : public tsl::Gui {
     virtual bool handleInput(u64 keysDown, u64 keysHeld, const HidTouchState &touchPos, HidAnalogStickState leftJoyStick, HidAnalogStickState rightJoyStick) override;
     
   private:
-    void updateStatus(const SystemModule &module);
+    static void scanModules();
+    void attachItem(const SystemModule &module);
+    // running: -1 asks for it (isRunning), else the state already known (0 or 1)
+    void updateStatus(const SystemModule &module, int running = -1);
     bool hasFlag(const SystemModule &module);
     bool isRunning(const SystemModule &module);
     void toggleTitleIdDisplay();

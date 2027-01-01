@@ -1,0 +1,11 @@
+{
+    "Dynamic": "Dynamisch",
+    "Static": "Statisch",
+    "Auto Start": "Autostart",
+    "Toggle": "Wissel",
+    "These sysmodules can be toggled at any time.": "Deze sysmodules kun je altijd schakelen.",
+    "These sysmodules need a reboot to work.": "Deze sysmodules hebben een herstart nodig.",
+    "No sysmodules found!": "Geen sysmodules gevonden!",
+    "Scan failed!": "Scannen mislukt!",
+    "Shutdown IPC has failed.": "Afsluiten via IPC mislukt."
+}

@@ -1,0 +1,11 @@
+{
+    "Dynamic": "Dynamic",
+    "Static": "Static",
+    "Auto Start": "Auto Start",
+    "Toggle": "Toggle",
+    "These sysmodules can be toggled at any time.": "These sysmodules can be toggled at any time.",
+    "These sysmodules need a reboot to work.": "These sysmodules need a reboot to work.",
+    "No sysmodules found!": "No sysmodules found!",
+    "Scan failed!": "Scan failed!",
+    "Shutdown IPC has failed.": "Shutdown IPC has failed."
+}
