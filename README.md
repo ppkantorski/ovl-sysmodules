@@ -35,8 +35,10 @@
 1. Install [Ultrahand Overlay](https://github.com/ppkantorski/Ultrahand-Overlay/releases/latest) for your console.
 2. Download the zip for your console from the [latest release](https://github.com/ppkantorski/ovl-sysmodules/releases/latest) and extract it to the root of your SD card:
    - **Switch 1:** `ovlSysmodules-nx.zip`
-   - **Switch 2:** `ovlSysmodules-ounce.zip` (needs kaiHEN v1.0.0 or newer)
+   - **Switch 2:** `ovlSysmodules-ounce.zip`
 3. Open Sysmodules from Ultrahand.
+
+> **Note:** Switch 2 requires [kaiHEN](https://github.com/ouncebrew/kaihen) **v1.0.0 or newer**.
 
 On Switch 1, `ovlSysmodules.ovl` alone in `/switch/.overlays/` works too, in English only.
 
@@ -79,6 +81,8 @@ Put an empty file named `hide.flag` in the sysmodule's `flags` folder and it is 
 ---
 
 ## Switch 2 (kaiHEN)
+
+Requires [kaiHEN](https://github.com/ouncebrew/kaihen) **v1.0.0 or newer**.
 
 On Switch 2 the sysmodules are kaiHEN's plugins, each in its own folder (`/kaihen/plugins/<name>/<name>.nso`) and listed by that name.
 
